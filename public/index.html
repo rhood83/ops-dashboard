@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ops Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.2.0/tabler-icons.min.css">
+</head>
+<body>
+  <div class="shell">
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="sidebar-logo">Ops</div>
+      <a class="nav-item" data-page="dashboard" href="#dashboard">
+        <i class="ti ti-layout-dashboard"></i> Dashboard
+      </a>
+      <div class="sidebar-section-label">Monitor</div>
+      <a class="nav-item active" data-page="orders" href="#orders">
+        <i class="ti ti-shopping-cart"></i> Client orders
+      </a>
+      <a class="nav-item" data-page="rhythm" href="#rhythm">
+        <i class="ti ti-activity"></i> Order rhythm
+      </a>
+      <div class="sidebar-section-label">Shopify</div>
+      <a class="nav-item" data-page="webhook" href="#webhook">
+        <i class="ti ti-webhook"></i> Webhook
+      </a>
+      <a class="nav-item" data-page="stock" href="#stock">
+        <i class="ti ti-box"></i> Stock
+      </a>
+      <a class="nav-item" data-page="fulfill" href="#fulfill">
+        <i class="ti ti-truck"></i> Fulfill
+      </a>
+      <div class="sidebar-section-label">SharePoint</div>
+      <a class="nav-item" data-page="provision" href="#provision">
+        <i class="ti ti-server"></i> Provision site
+      </a>
+      <a class="nav-item" data-page="review" href="#review">
+        <i class="ti ti-shield-check"></i> SP review
+      </a>
+      <a class="nav-item" data-page="clean" href="#clean">
+        <i class="ti ti-trash"></i> Clean site
+      </a>
+      <div class="sidebar-section-label">System</div>
+      <a class="nav-item" data-page="agents" href="#agents">
+        <i class="ti ti-robot"></i> Agents
+      </a>
+      <a class="nav-item" data-page="powerbi" href="#powerbi">
+        <i class="ti ti-brand-powerbi"></i> Power BI
+      </a>
+      <a class="nav-item" data-page="servers" href="#servers">
+        <i class="ti ti-server"></i> Servers
+      </a>
+      <a class="nav-item" data-page="settings" href="#settings">
+        <i class="ti ti-settings"></i> Settings
+      </a>
+    </nav>
+
+    <!-- Main content -->
+    <main class="main">
+
+      <!-- ── DASHBOARD ── -->
+      <section class="page" id="page-dashboard">
+        <div class="page-header">
+          <h1>Dashboard</h1>
+          <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
+            <span id="dashboard-updated" class="hint-text"></span>
+            <button class="btn" id="btn-refresh-dashboard"><i class="ti ti-refresh"></i> Refresh</button>
+          </div>
+        </div>
+
+        <!-- Agent alert banner -->
+        <div id="db-agent-banner"></div>
+
+        <!-- ── Top row: Orders + Rhythm side by side ── -->
+        <div class="db-two-col">
+
+          <div class="db-panel">
+            <div class="db-panel-label" data-tip="Summary of currently open delivery orders">Orders</div>
+            <div class="db-stat-row">
+              <div class="db-stat" id="kpi-active-orders">
+                <div class="db-stat-val" id="kpi-active-orders-val">—</div>
+                <div class="db-stat-label" data-tip="Total open deliveries not yet marked complete">Active Orders</div>
+              </div>
+              <div class="db-stat" id="kpi-oldest-order">
+                <div class="db-stat-val" id="kpi-oldest-order-val">—</div>
+                <div class="db-stat-label" data-tip="Age of the oldest open order. Amber = 7+ days, Red = 14+ days">Oldest Order</div>
+                <div class="db-stat-sub" id="kpi-oldest-order-sub"></div>
+              </div>
+              <div class="db-stat">
+                <div class="db-stat-val" id="kpi-clients-ordering-val">—</div>
+                <div class="db-stat-label" data-tip="Number of unique clients with at least one active order">Clients</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="db-panel">
+            <div class="db-panel-label" data-tip="Order rhythm monitors how regularly each client orders. Gaps beyond expected patterns trigger alerts.">Order Rhythm</div>
+            <div class="db-stat-row">
+              <div class="db-stat db-stat-danger" id="kpi-alerts">
+                <div class="db-stat-val" id="kpi-alerts-val">—</div>
+                <div class="db-stat-label" data-tip="Clients more than 2 standard deviations past their average order gap — significantly overdue">⚠ Alert</div>
+              </div>
+              <div class="db-stat db-stat-warn" id="kpi-watches">
+                <div class="db-stat-val" id="kpi-watches-val">—</div>
+                <div class="db-stat-label" data-tip="Clients between 1–2 standard deviations past their average gap — approaching due">◎ Watch</div>
+              </div>
+              <div class="db-stat db-stat-ok" id="kpi-ok">
+                <div class="db-stat-val" id="kpi-ok-val">—</div>
+                <div class="db-stat-label" data-tip="Clients ordering within their normal expected pattern">✓ OK</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ── Middle row: Servers + Agents side by side ── -->
+        <div class="db-two-col">
+
+          <div class="db-panel">
+            <div class="db-panel-label" data-tip="CPU load for each server: green &lt;1.0, amber 1–2, red 2+">Servers</div>
+            <div id="kpi-servers-grid" class="db-server-grid">
+              <div class="db-server-item"><span class="hint-text">Loading…</span></div>
+            </div>
+          </div>
+
+          <div class="db-panel">
+            <div class="db-panel-label" data-tip="Running status of background processes on the Azure VM. Click a stopped item to restart it.">Agents &amp; Gateway</div>
+            <div id="kpi-agents-grid" class="db-agent-list">
+              <div class="hint-text">Loading…</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ── Bottom: Chart full width ── -->
+        <div class="db-panel">
+          <div class="db-panel-label" data-tip="Number of deliveries created each day over the last 30 days. Today shown in green.">Daily Deliveries — Last 30 Days</div>
+          <div id="daily-chart" class="bar-chart">
+            <div class="bar-chart-loading">Loading…</div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ── ORDERS ── -->
+      <section class="page active" id="page-orders">
+        <div class="page-header">
+          <h1>Client orders</h1>
+          <button class="btn" id="btn-refresh-orders"><i class="ti ti-refresh"></i> Refresh</button>
+        </div>
+        <div class="metric-grid" id="orders-metrics"></div>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Active deliveries</span>
+            <div class="filter-row">
+              <button class="filter-btn active" data-filter="all">All</button>
+              <button class="filter-btn" data-filter="today">Today</button>
+              <button class="filter-btn" data-filter="aged">2 day+</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Ref</th>
+                  <th>Created</th>
+                  <th><span data-tip="Number of days since this order was created">Age</span></th>
+                  <th><span data-tip="Number of line items (products) on this order">Lines</span></th>
+                  <th><span data-tip="Delivery type — e.g. standard, express, collection">Type</span></th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="orders-body">
+                <tr><td colspan="7" class="loading">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card hidden" id="order-detail">
+          <div class="card-head">
+            <span class="card-title" id="detail-title">Order detail</span>
+            <button class="btn btn-sm" id="btn-close-detail"><i class="ti ti-x"></i></button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Line</th><th>Product code</th><th>Product</th></tr></thead>
+              <tbody id="detail-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── RHYTHM ── -->
+      <section class="page" id="page-rhythm">
+        <div class="page-header">
+          <h1>Order rhythm alerts</h1>
+          <button class="btn" id="btn-refresh-rhythm"><i class="ti ti-refresh"></i> Refresh</button>
+        </div>
+        <div class="metric-grid" id="rhythm-metrics"></div>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Client baselines</span>
+            <div class="filter-row">
+              <button class="filter-btn active" data-rfilter="all">All</button>
+              <button class="filter-btn" data-rfilter="ALERT">Alert</button>
+              <button class="filter-btn" data-rfilter="WATCH">Watch</button>
+              <button class="filter-btn" data-rfilter="OK">OK</button>
+              <button class="filter-btn" data-rfilter="NEW">New</button>
+              <input class="search-input" id="rhythm-search" type="text" placeholder="Search client…">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th><span data-tip="ALERT = overdue by 2+ standard deviations. WATCH = approaching their usual order gap. OK = ordering normally. NEW = not enough history to calculate.">Status</span></th>
+                  <th><span data-tip="Number of days since this client last placed an order">Days since</span></th>
+                  <th><span data-tip="This client's average number of days between orders, based on the last 90 days">Avg gap</span></th>
+                  <th><span data-tip="The number of days at which this client triggers an ALERT (average gap + 2 standard deviations)">Alert at</span></th>
+                  <th><span data-tip="Z-score measures how many standard deviations past their average gap this client is. Above 2.0 = ALERT. Very high scores (e.g. 45) usually mean limited order history.">Z-score</span></th>
+                  <th><span data-tip="Number of orders placed by this client in the last 90 days. Fewer than 3 orders means the rhythm baseline is unreliable.">Orders (90d)</span></th>
+                  <th><span data-tip="Visual progress toward their alert threshold. Fills red when overdue.">Progress</span></th>
+                </tr>
+              </thead>
+              <tbody id="rhythm-body">
+                <tr><td colspan="8" class="loading">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── WEBHOOK ── -->
+      <section class="page" id="page-webhook">
+        <div class="page-header">
+          <h1>Shopify webhook</h1>
+          <button class="btn" id="btn-refresh-webhook"><i class="ti ti-refresh"></i> Refresh</button>
+        </div>
+        <div class="metric-grid" id="webhook-metrics"></div>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Inbound webhook log</span>
+            <div class="filter-row">
+              <button class="filter-btn active" data-wfilter="all">All</button>
+              <button class="filter-btn" data-wfilter="today">Today</button>
+              <input class="search-input" id="webhook-search" type="text" placeholder="Search ref or client…">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Client</th><th>Order ref</th><th>Received</th><th>Age (hrs)</th><th>Link</th></tr>
+              </thead>
+              <tbody id="webhook-body">
+                <tr><td colspan="5" class="loading">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── STOCK ── -->
+      <section class="page" id="page-stock">
+        <div class="page-header">
+          <h1>Shopify stock</h1>
+          <button class="btn" id="btn-refresh-stock"><i class="ti ti-refresh"></i> Refresh</button>
+        </div>
+        <div class="metric-grid" id="stock-metrics"></div>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Stock log</span>
+            <div class="filter-row">
+              <button class="filter-btn active" data-sfilter="all">All</button>
+              <button class="filter-btn" data-sfilter="today">Today</button>
+              <input class="search-input" id="stock-search" type="text" placeholder="Search ref or client…">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Client</th><th>Order ref</th><th>Received</th><th>Age (hrs)</th><th>Link</th></tr>
+              </thead>
+              <tbody id="stock-body">
+                <tr><td colspan="4" class="loading">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── FULFILL ── -->
+      <section class="page" id="page-fulfill">
+        <div class="page-header">
+          <h1>Shopify fulfill</h1>
+          <button class="btn" id="btn-refresh-fulfill"><i class="ti ti-refresh"></i> Refresh</button>
+        </div>
+        <div class="metric-grid" id="fulfill-metrics"></div>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Fulfillment log</span>
+            <div class="filter-row">
+              <button class="filter-btn active" data-ffilter="all">All</button>
+              <button class="filter-btn" data-ffilter="today">Today</button>
+              <input class="search-input" id="fulfill-search" type="text" placeholder="Search ref or client…">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Client</th><th>Order ref</th><th>Received</th><th>Age (hrs)</th><th>Link</th></tr>
+              </thead>
+              <tbody id="fulfill-body">
+                <tr><td colspan="5" class="loading">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── PROVISION ── -->
+      <section class="page" id="page-provision">
+        <div class="page-header">
+          <h1>Provision SharePoint site</h1>
+          <span class="badge badge-purple">New-ClientSite.ps1</span>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Site parameters</span></div>
+            <div class="form-body">
+              <label>Client name</label>
+              <input type="text" id="prov-name" placeholder="e.g. Barclays">
+              <label>Client type</label>
+              <select id="prov-type">
+                <option value="CDL">CDL</option>
+                <option value="SPS">SPS</option>
+              </select>
+              <label>Allowed domains <span class="hint">(space-separated)</span></label>
+              <input type="text" id="prov-domains" placeholder="barclays.com barclayswealth.com">
+            </div>
+            <div class="form-footer">
+              <button class="btn" id="btn-prov-preview"><i class="ti ti-code"></i> Preview</button>
+              <button class="btn btn-primary" id="btn-prov-run"><i class="ti ti-player-play"></i> Run script</button>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-head"><span class="card-title">Command preview</span></div>
+              <div class="code-block" id="prov-preview-box">Fill in the form to preview.</div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="card-title">Script output</span></div>
+              <div class="log-box" id="prov-output">No output yet.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SP REVIEW ── -->
+      <section class="page" id="page-review">
+        <div class="page-header">
+          <h1>SharePoint security review</h1>
+          <span class="badge badge-purple">SharePoint-SecurityReview.ps1</span>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Run review</span></div>
+            <div class="form-body">
+              <label>Tenant name</label>
+              <input type="text" id="rev-tenant" placeholder="citydigital">
+              <label>Output folder <span class="hint">(optional)</span></label>
+              <input type="text" id="rev-folder" placeholder=".\SPReview_auto">
+            </div>
+            <div class="form-footer">
+              <button class="btn btn-primary" id="btn-review-run"><i class="ti ti-player-play"></i> Run review</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Script output</span></div>
+            <div class="log-box" id="review-output">No output yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── CLEAN ── -->
+      <section class="page" id="page-clean">
+        <div class="page-header">
+          <h1>Clean client site</h1>
+          <span class="badge badge-gray">Clean-ClientSite.ps1</span>
+        </div>
+        <div class="card" style="max-width:480px">
+          <div class="card-head"><span class="card-title">Site to clean</span></div>
+          <div class="form-body">
+            <label>Client name</label>
+            <input type="text" id="clean-name" placeholder="e.g. Barclays">
+            <p class="hint-text">Target: citydigital.sharepoint.com/sites/Data-{ClientName}</p>
+          </div>
+          <div class="form-footer">
+            <button class="btn btn-primary" id="btn-clean-run"><i class="ti ti-player-play"></i> Run script</button>
+          </div>
+        </div>
+        <div class="card" style="max-width:480px">
+          <div class="card-head"><span class="card-title">Script output</span></div>
+          <div class="log-box" id="clean-output">No output yet.</div>
+        </div>
+      </section>
+
+      <!-- ── SETTINGS ── -->
+      <section class="page" id="page-settings">
+        <div class="page-header"><h1>Settings</h1></div>
+        <div class="card" style="max-width:520px">
+          <div class="card-head"><span class="card-title">Connection test</span></div>
+          <div class="form-body">
+            <p class="hint-text">Edit <code>.env</code> in the project root to change database or script paths. Restart the server after saving.</p>
+          </div>
+          <div class="form-footer">
+            <button class="btn" id="btn-ping"><i class="ti ti-plug"></i> Test API connection</button>
+          </div>
+          <div class="log-box" id="ping-output" style="margin:0 1rem 1rem">—</div>
+        </div>
+      </section>
+
+      <!-- ── Bulk Converter :: Convert ──────────────────────────────────── -->
+      <section class="page" id="page-converter-convert">
+        <div class="page-header">
+          <h1>Bulk Converter — Convert</h1>
+          <button class="btn" id="btn-run-convert"><i class="ti ti-transform"></i> Run Convert</button>
+        </div>
+        <div id="convert-result-wrap" style="display:none">
+          <div class="card" style="max-width:700px;margin-bottom:1rem">
+            <div class="card-head">
+              <span class="card-title">Last Run</span>
+              <span id="convert-meta" class="card-sub"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="convert-table">
+                <thead><tr>
+                  <th>Cart ID</th>
+                  <th>Order Ref</th>
+                  <th>Client</th>
+                  <th>Token</th>
+                  <th>Status</th>
+                </tr></thead>
+                <tbody id="convert-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="log-box" id="convert-log">Hit Run Convert to process the next batch.</div>
+      </section>
+
+      <!-- ── Bulk Converter :: Carts ────────────────────────────────────── -->
+      <section class="page" id="page-converter-carts">
+        <div class="page-header">
+          <h1>Bulk Converter — Carts</h1>
+          <button class="btn" id="btn-refresh-carts"><i class="ti ti-refresh"></i> Refresh</button>
+          <span id="carts-count" class="card-sub" style="margin-left:1rem"></span>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table" id="carts-table">
+              <thead><tr>
+                <th>Cart ID</th>
+                <th>Date/Time</th>
+                <th>Age (mins)</th>
+              </tr></thead>
+              <tbody id="carts-tbody"><tr><td colspan="3" class="empty-row">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── AGENTS ── -->
+      <section class="page" id="page-agents">
+        <div class="page-header">
+          <h1>Agents</h1>
+          <button class="btn" id="btn-refresh-agents"><i class="ti ti-refresh"></i> Refresh</button>
+          <span class="card-sub" style="margin-left:1rem;color:var(--amber)">
+            <i class="ti ti-info-circle"></i> Process names are placeholders — update .env on Azure VM
+          </span>
+        </div>
+        <div id="agents-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem">
+          <div class="card"><div class="card-head"><span class="card-title">Loading…</span></div></div>
+        </div>
+      </section>
+
+      <!-- ── POWER BI ── -->
+      <section class="page" id="page-powerbi">
+        <div class="page-header">
+          <h1>Power BI Gateway</h1>
+          <button class="btn" id="btn-refresh-powerbi"><i class="ti ti-refresh"></i> Refresh</button>
+          <span class="card-sub" style="margin-left:1rem;color:var(--amber)">
+            <i class="ti ti-info-circle"></i> Process name is a placeholder — update .env on Azure VM
+          </span>
+        </div>
+        <div id="powerbi-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem">
+          <div class="card"><div class="card-head"><span class="card-title">Loading…</span></div></div>
+        </div>
+
+        <!-- Login prompt modal -->
+        <div id="pbi-login-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center">
+          <div class="card" style="max-width:440px;width:90%;margin:auto">
+            <div class="card-head">
+              <span class="card-title"><i class="ti ti-brand-powerbi"></i> Power BI Gateway Restarted</span>
+            </div>
+            <div class="form-body" style="padding:1rem">
+              <p style="line-height:1.6;margin-bottom:1rem">The Power BI Gateway process has been restarted. You will need to open the <strong>Gateway Configurator</strong> on the Azure VM and sign in with your Microsoft account to reconnect the gateway.</p>
+              <p class="hint-text">The gateway will not relay data until you have signed in.</p>
+            </div>
+            <div class="form-footer">
+              <button class="btn" id="btn-pbi-modal-close">Got it</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Servers ──────────────────────────────────────────────────────── -->
+      <section class="page" id="page-servers">
+        <div class="page-header">
+          <h1>Servers</h1>
+          <button class="btn" id="btn-refresh-servers"><i class="ti ti-refresh"></i> Refresh</button>
+        </div>
+        <div id="servers-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;">
+          <div class="card"><div class="card-head"><span class="card-title">Loading…</span></div></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
